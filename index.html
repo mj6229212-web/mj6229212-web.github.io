@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>实况转 vivo</title>
+<title>实况转换</title>
 <style>
   :root{
     --bg:#f4f6fa; --card:#ffffff; --text:#161a22; --muted:#6b7280;
@@ -55,7 +55,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>实况转 vivo</h1>
+  <h1>实况转换</h1>
   <p class="sub">把 OPPO、小米、Google 等单文件实况（LVP 开头那种），转成 vivo X200 系列相册能看的双文件格式。</p>
 
   <label class="drop" id="drop">
@@ -548,7 +548,7 @@ downloadBtn.addEventListener("click",()=>{
   const zip=LivePhotoCore.makeZip(files);
   const url=URL.createObjectURL(new Blob([zip],{type:"application/zip"}));
   const a=document.createElement("a");
-  a.href=url; a.download="vivo实况.zip";
+  a.href=url; a.download="实况转换.zip";
   document.body.append(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),10000);
 });
