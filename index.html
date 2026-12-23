@@ -68,14 +68,14 @@
   <div class="list" id="list"></div>
 
   <div class="actions">
-    <button id="download" disabled>下载转换结果（ZIP）</button>
+    <button id="download" disabled>下载实况文件</button>
     <button id="clear">清空</button>
   </div>
 
   <div class="steps">
     <b>转完之后</b>
     <ol>
-      <li>下载 ZIP，把里面的 JPG 和 MP4 一起解压到手机的 <code>DCIM/Camera</code> 文件夹</li>
+      <li>点下载，会直接下 JPG 和 MP4 两个文件，把它们一起移到手机的 <code>DCIM/Camera</code> 文件夹</li>
       <li>打开 vivo 相册，找到这张照片</li>
       <li>长按就能看实况了</li>
     </ol>
@@ -524,7 +524,7 @@ async function handleFiles(fileList){
     }
     downloadBtn.disabled=results.length===0;
     downloadBtn.textContent=results.length
-      ? `下载转换结果 ZIP（${results.length} 张）` : "下载转换结果（ZIP）";
+      ? `下载实况文件（${results.length} 张）` : "下载实况文件";
   }
   picker.value="";
 }
@@ -538,25 +538,27 @@ picker.addEventListener("change",()=>handleFiles(picker.files));
 }));
 drop.addEventListener("drop",e=>handleFiles(e.dataTransfer.files));
 
-downloadBtn.addEventListener("click",()=>{
+downloadBtn.addEventListener("click",async()=>{
   if(!results.length) return;
-  const files=[];
+  downloadBtn.disabled=true;
+  const save=(data,name,type)=>new Promise(resolve=>{
+    const url=URL.createObjectURL(new Blob([data],{type}));
+    const a=document.createElement("a");
+    a.href=url; a.download=name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(()=>{URL.revokeObjectURL(url); resolve();},500);
+  });
   for(const r of results){
-    files.push({name:r.stem+".jpg",data:r.image,date:r.date});
-    files.push({name:r.stem+".mp4",data:r.video,date:r.date});
+    await save(r.image,r.stem+".jpg","image/jpeg");
+    await save(r.video,r.stem+".mp4","video/mp4");
   }
-  const zip=LivePhotoCore.makeZip(files);
-  const url=URL.createObjectURL(new Blob([zip],{type:"application/zip"}));
-  const a=document.createElement("a");
-  a.href=url; a.download="实况转换.zip";
-  document.body.append(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),10000);
+  downloadBtn.disabled=false;
 });
 
 clearBtn.addEventListener("click",()=>{
   results=[]; usedStems.clear(); list.innerHTML="";
   downloadBtn.disabled=true;
-  downloadBtn.textContent="下载转换结果（ZIP）";
+  downloadBtn.textContent="下载实况文件";
   clearBtn.style.display="none";
 });
 </script>
